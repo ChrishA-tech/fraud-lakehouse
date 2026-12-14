@@ -16,3 +16,30 @@ jobs:
       - run: pytest -q
       - name: Bundle config is valid YAML with the expected job tasks
         run: python -c "import yaml; d=yaml.safe_load(open('databricks.yml')); assert [t['task_key'] for t in d['resources']['jobs']['fraud_job']['tasks']] == ['setup','pipeline','governance','train_ab','kpis_report']"
+
+  deliver:
+    name: Package checked source
+    needs: [test]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Archive the exact revision and record its checksum
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          git archive --format=tar.gz --prefix=fraud-lakehouse/ -o "$RUNNER_TEMP/release/fraud-lakehouse.tar.gz" "$GITHUB_SHA"
+          cd "$RUNNER_TEMP/release"
+          sha256sum fraud-lakehouse.tar.gz > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@v6
+        with:
+          name: fraud-lakehouse-${{ github.sha }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

@@ -1,5 +1,8 @@
 # Fraud Lakehouse on Databricks
 
+> **Simulated data.** All 6.36M transactions come from PaySim, a public payment simulator, and the personal details are
+> made up. Read the scores as an upper bound and the GBP amounts as illustration, not money saved.
+
 End-to-end fraud analytics on **Databricks**: a Lakeflow pipeline builds bronze, silver and gold **Delta** tables
 with data-quality expectations; **Unity Catalog** governs PII with column masks, tags and grants; analytical
 **SQL** produces KPIs, cohorts and concentration analysis; an **XGBoost** model explains every decision with
